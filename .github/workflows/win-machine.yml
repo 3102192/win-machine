@@ -18,9 +18,15 @@ jobs:
           function L($s) { [void]$log.Add($s); Write-Host $s }
 
           $u = 'dvm'
-          $p = 'Dvm2026pass'
+          $p = 'Dvm2026Fujian!#01'
+          L ((net accounts | Out-String).Trim())
           $o = (net user $u $p /add 2>&1 | Out-String).Trim()
-          L "add: $o rc=$LASTEXITCODE"
+          L "add rc=$LASTEXITCODE : $o"
+          if ($LASTEXITCODE -ne 0) {
+            $p = 'Dvm-2026-Fujian-Router-01#'
+            $o = (net user $u $p /add 2>&1 | Out-String).Trim()
+            L "retry rc=$LASTEXITCODE : $o"
+          }
           L ((net localgroup administrators $u /add 2>&1 | Out-String).Trim())
           L ((net localgroup 'Remote Desktop Users' $u /add 2>&1 | Out-String).Trim())
           L ((Get-LocalUser $u | Select-Object Name,Enabled | Out-String).Trim())
@@ -56,17 +62,25 @@ jobs:
           $ts = 'C:\Program Files\Tailscale\tailscale.exe'
           try { Set-Service Tailscale -StartupType Automatic; Start-Service Tailscale } catch { L "svc: $($_.Exception.Message)" }
           Start-Sleep 8
+          $login = ''
           if (Test-Path $ts) {
-            $o2 = & $ts up --authkey="${{ vars.TS_AUTHKEY }}" --hostname win-dvm --advertise-exit-node --accept-routes --unattended --reset 2>&1
-            L ("up: " + (($o2 | Out-String).Trim()))
-            for ($i=0; $i -lt 12; $i++) {
+            $o2 = (& $ts up --authkey="${{ vars.TS_AUTHKEY }}" --hostname win-dvm --advertise-exit-node --accept-routes --unattended --reset 2>&1 | Out-String).Trim()
+            L "up(key): $o2"
+            if ($o2 -match 'invalid|error|expired') {
+              $o3 = (& $ts up --hostname win-dvm --advertise-exit-node --accept-routes --unattended 2>&1 | Out-String).Trim()
+              L "up(login): $o3"
+              $m = [regex]::Match($o3, 'https://login\.tailscale\.com/\S+')
+              if ($m.Success) { $login = $m.Value }
+            }
+            for ($i=0; $i -lt 6; $i++) {
               Start-Sleep 5
               if (((& $ts status --json 2>&1 | Out-String)) -match '"BackendState":"Running"') { break }
             }
           }
           $ip = if (Test-Path $ts) { ((& $ts ip -4 2>&1) -join ',').Trim() } else { '' }
-          $ok = if ($ip) { 'Running' } else { 'NotRunning' }
-          $t = "TS $ok`nIP $ip`nUSER $u`nPASS $p`nRDP mstsc /v:$($ip.Split(',')[0])`nEXITNODE advertised`n$(Get-Date -Format 'MM-dd HH:mm') CST`n---- LOG ----`n" + ($log -join "`n")
+          if ($ip -match 'no current') { $ip = '' }
+          $ok = if ($ip) { 'Running' } else { 'Pending' }
+          $t = "TS $ok`nIP $ip`nUSER $u`nPASS $p`nRDP mstsc /v:$($ip.Split(',')[0])`nLOGINURL $login`nEXITNODE advertised`n$(Get-Date -Format 'MM-dd HH:mm') CST`n---- LOG ----`n" + ($log -join "`n")
           $t = $t.Replace("${{ vars.TS_AUTHKEY }}",'***')
           $t | Set-Content status.txt
           $t | Add-Content $env:GITHUB_STEP_SUMMARY
@@ -77,4 +91,22 @@ jobs:
           git commit -qm s
           git push -q
       - shell: pwsh
-        run: Start-Sleep 19800
+        run: |
+          $ts = 'C:\Program Files\Tailscale\tailscale.exe'
+          for ($i=0; $i -lt 44; $i++) {
+            Start-Sleep 450
+            $ip = ((& $ts ip -4 2>&1) -join ',').Trim()
+            if ($ip -and $ip -notmatch 'no current') {
+              if ((Get-Content status.txt -Raw) -notmatch [regex]::Escape($ip)) {
+                $c = (Get-Content status.txt -Raw) -replace 'IP .*',"IP $ip" -replace 'TS Pending','TS Running' -replace 'RDP mstsc /v:.*',"RDP mstsc /v:$ip"
+                $c | Set-Content status.txt
+                git config user.name m
+                git config user.email m@x
+                git add status.txt
+                git commit -qm s
+                git push -q
+              }
+              break
+            }
+          }
+          Start-Sleep 19800
