@@ -1,11 +1,6 @@
-TS Pending
-IP 
 USER dvm
-PASS Dvm-2026-Fujian#Router-01xYz9!
-RDP mstsc /v:
-LOGINURL https://login.tailscale.com/a/g4c5615394884929a
-EXITNODE advertised
-12-12 09:51 CST
+PASS Fujian#2026x
+12-12 09:52 CST
 ---- LOG ----
 Force user logoff how long after time expires?:       Never
 Minimum password age (days):                          0
@@ -17,27 +12,9 @@ Lockout duration (minutes):                           10
 Lockout observation window (minutes):                 10
 Computer role:                                        SERVER
 The command completed successfully.
-add rc=-1 : The password entered is longer than 14 characters.  Computers
-with Windows prior to Windows 2000 will not be able to use
-this account. Do you want to continue this operation? (Y/N) [Y]: 
-No valid response was provided.
-retry rc=-1 : The password entered is longer than 14 characters.  Computers
-with Windows prior to Windows 2000 will not be able to use
-this account. Do you want to continue this operation? (Y/N) [Y]: 
-No valid response was provided.
-New-LocalUser FAIL Exception of type 'Microsoft.PowerShell.Commands.InvalidPasswordException' was thrown.
-There is no such global user or group: dvm.
-
-More help is available by typing NET HELPMSG 3783.
-There is no such global user or group: dvm.
-
-More help is available by typing NET HELPMSG 3783.
-
-pushed phase1
-rdp ok
-msi dl ok 171614208
-msi exit 0
-up(key): backend error: invalid key: API key kA9R2oXp7411CNTRL not valid
-up(login): To authenticate, visit:
-
-	https://login.tailscale.com/a/g4c5615394884929a
+add rc=0 : The command completed successfully.
+The command completed successfully.
+The command completed successfully.
+Name Enabled
+---- -------
+dvm     True
