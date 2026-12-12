@@ -1,13 +1,15 @@
-TS NotRunning
-IP 
+TS Running
+IP 100.103.134.46
 USER dvm
-PASS EXaEXkpaEsr8KFhrB2
-RDP mstsc /v:
+PASS 6GLBgpoPjvxdtv3Gdj
+RDP mstsc /v:100.103.134.46
 EXITNODE advertised
-12-12 09:07 CST
+12-12 09:12 CST
 ---- LOG ----
 user+rdp+ssh ok
-msi dl FAIL Response status code does not indicate success: 404 (Not Found).
-msi exit 1619
-exe=False
-exe2=
+msi dl ok 171614208 https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi
+msi exit 0
+svc Tailscale=Running
+exe=True
+up: 
+st: 100.103.134.46  win-dvm       1651648782@  windows  -                                                    | 100.86.247.76   github-rdp-1  1651648782@  windows  idle; offers exit node; offline, last seen 49d ago   | 100.94.99.124   github-rdp    1651648782@  windows  offline, last seen 49d ago                           | 100.126.23.19   v1981a        1651648782@  android  offline, last seen 49d ago                           |
