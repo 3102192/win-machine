@@ -31,13 +31,21 @@ jobs:
           Start-Service sshd 2>&1 | Out-Null
           L "user+rdp+ssh ok"
 
-          try {
-            iwr 'https://pkgs.tailscale.com/stable/tailscale-setup-latest.msi' -OutFile C:\ts.msi -UseBasicParsing -TimeoutSec 180
-            L "msi dl ok $((Get-Item C:\ts.msi).Length)"
-          } catch { L "msi dl FAIL $($_.Exception.Message)" }
-
-          $pr = Start-Process msiexec.exe -ArgumentList '/i','C:\ts.msi','/quiet','/norestart' -Wait -PassThru
-          L "msi exit $($pr.ExitCode)"
+          $got = $false
+          foreach ($su in @('https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi','https://pkgs.tailscale.com/stable/tailscale-setup-1.92.1-amd64.msi')) {
+            try {
+              iwr $su -OutFile C:\ts.msi -UseBasicParsing -TimeoutSec 300
+              L "msi dl ok $((Get-Item C:\ts.msi).Length) $su"
+              $got = $true
+              break
+            } catch { L "dl FAIL $su $($_.Exception.Message)" }
+          }
+          if (-not $got) {
+            choco install tailscale -y --no-progress 2>&1 | Select-Object -Last 3 | ForEach-Object { L "choco: $_" }
+          } elseif (Test-Path C:\ts.msi) {
+            $pr = Start-Process msiexec.exe -ArgumentList '/i','C:\ts.msi','/quiet','/norestart' -Wait -PassThru
+            L "msi exit $($pr.ExitCode)"
+          }
           Start-Sleep 10
           Get-Service Tailscale* -ea 0 | ForEach-Object { L "svc $($_.Name)=$($_.Status)" }
 
