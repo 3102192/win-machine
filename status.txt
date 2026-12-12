@@ -1,15 +1,22 @@
 TS Running
-IP 100.103.134.46
+IP no current Tailscale IPs; state: NeedsLogin
 USER dvm
-PASS 6GLBgpoPjvxdtv3Gdj
-RDP mstsc /v:100.103.134.46
+PASS Dvm2026pass
+RDP mstsc /v:no current Tailscale IPs; state: NeedsLogin
 EXITNODE advertised
-12-12 09:12 CST
+12-12 09:33 CST
 ---- LOG ----
-user+rdp+ssh ok
-msi dl ok 171614208 https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi
+add: The password does not meet the password policy requirements. Check the minimum password length, password complexity and password history requirements.
+
+More help is available by typing NET HELPMSG 2245. rc=2
+There is no such global user or group: dvm.
+
+More help is available by typing NET HELPMSG 3783.
+There is no such global user or group: dvm.
+
+More help is available by typing NET HELPMSG 3783.
+
+rdp+ssh ok
+msi dl ok 171614208
 msi exit 0
-svc Tailscale=Running
-exe=True
-up: 
-st: 100.103.134.46  win-dvm       1651648782@  windows  -                                                    | 100.86.247.76   github-rdp-1  1651648782@  windows  idle; offers exit node; offline, last seen 49d ago   | 100.94.99.124   github-rdp    1651648782@  windows  offline, last seen 49d ago                           | 100.126.23.19   v1981a        1651648782@  android  offline, last seen 49d ago                           |
+up: backend error: invalid key: API key kA9R2oXp7411CNTRL not valid
