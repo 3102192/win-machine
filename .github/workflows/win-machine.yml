@@ -1,5 +1,8 @@
 name: win-machine
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths: ['.github/workflows/win-machine.yml']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -15,61 +18,53 @@ jobs:
           function L($s) { [void]$log.Add($s); Write-Host $s }
 
           $u = 'dvm'
-          $al = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'
-          $p = -join (1..18 | ForEach-Object { $al[(Get-Random -Maximum $al.Length)] })
-          net user $u $p /add 2>&1 | Out-Null
-          net localgroup administrators $u /add 2>&1 | Out-Null
-          net localgroup 'Remote Desktop Users' $u /add 2>&1 | Out-Null
+          $p = 'Dvm2026pass'
+          $o = (net user $u $p /add 2>&1 | Out-String).Trim()
+          L "add: $o rc=$LASTEXITCODE"
+          L ((net localgroup administrators $u /add 2>&1 | Out-String).Trim())
+          L ((net localgroup 'Remote Desktop Users' $u /add 2>&1 | Out-String).Trim())
+          L ((Get-LocalUser $u | Select-Object Name,Enabled | Out-String).Trim())
+
           $k = 'HKLM:\System\CurrentControlSet\Control\Terminal Server'
           Set-ItemProperty $k fDenyTSConnections 0
           Set-ItemProperty "$k\WinStations\RDP-Tcp" UserAuthentication 0
           Set-ItemProperty "$k\WinStations\RDP-Tcp" SecurityLayer 0
+          Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' LocalAccountTokenFilterPolicy 1
           Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'
           Restart-Service TermService -Force 2>&1 | Out-Null
           Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0 2>&1 | Out-Null
           Set-Service sshd -StartupType Automatic
           Start-Service sshd 2>&1 | Out-Null
-          L "user+rdp+ssh ok"
+          L "rdp+ssh ok"
 
           $got = $false
           foreach ($su in @('https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi','https://pkgs.tailscale.com/stable/tailscale-setup-1.92.1-amd64.msi')) {
             try {
               iwr $su -OutFile C:\ts.msi -UseBasicParsing -TimeoutSec 300
-              L "msi dl ok $((Get-Item C:\ts.msi).Length) $su"
+              L "msi dl ok $((Get-Item C:\ts.msi).Length)"
               $got = $true
               break
             } catch { L "dl FAIL $su $($_.Exception.Message)" }
           }
           if (-not $got) {
-            choco install tailscale -y --no-progress 2>&1 | Select-Object -Last 3 | ForEach-Object { L "choco: $_" }
+            choco install tailscale -y --no-progress 2>&1 | Select-Object -Last 2 | ForEach-Object { L "choco: $_" }
           } elseif (Test-Path C:\ts.msi) {
             $pr = Start-Process msiexec.exe -ArgumentList '/i','C:\ts.msi','/quiet','/norestart' -Wait -PassThru
             L "msi exit $($pr.ExitCode)"
           }
-          Start-Sleep 10
-          Get-Service Tailscale* -ea 0 | ForEach-Object { L "svc $($_.Name)=$($_.Status)" }
 
           $ts = 'C:\Program Files\Tailscale\tailscale.exe'
-          L "exe=$(Test-Path $ts)"
-          if (-not (Test-Path $ts)) { $ts = (Get-ChildItem 'C:\Program Files*\Tailscale\tailscale.exe' -ea 0 | Select-Object -First 1).FullName; L "exe2=$ts" }
-
-          try { Set-Service Tailscale -StartupType Automatic; Start-Service Tailscale } catch { L "svc start: $($_.Exception.Message)" }
+          try { Set-Service Tailscale -StartupType Automatic; Start-Service Tailscale } catch { L "svc: $($_.Exception.Message)" }
           Start-Sleep 8
-
-          if ($ts -and (Test-Path $ts)) {
-            $o = & $ts up --authkey="${{ vars.TS_AUTHKEY }}" --hostname win-dvm --advertise-exit-node --accept-routes --unattended --reset 2>&1
-            L ("up: " + (($o | Out-String).Trim()))
+          if (Test-Path $ts) {
+            $o2 = & $ts up --authkey="${{ vars.TS_AUTHKEY }}" --hostname win-dvm --advertise-exit-node --accept-routes --unattended --reset 2>&1
+            L ("up: " + (($o2 | Out-String).Trim()))
             for ($i=0; $i -lt 12; $i++) {
               Start-Sleep 5
-              $j = (& $ts status --json 2>&1 | Out-String)
-              if ($j -match '"BackendState":"Running"') { break }
+              if (((& $ts status --json 2>&1 | Out-String)) -match '"BackendState":"Running"') { break }
             }
-            $o2 = & $ts status 2>&1
-            L ("st: " + (($o2 | Out-String).Replace("`n",' | ').Trim()))
           }
-
-          $ip = ''
-          if ($ts -and (Test-Path $ts)) { $ip = ((& $ts ip -4 2>&1) -join ',').Trim() }
+          $ip = if (Test-Path $ts) { ((& $ts ip -4 2>&1) -join ',').Trim() } else { '' }
           $ok = if ($ip) { 'Running' } else { 'NotRunning' }
           $t = "TS $ok`nIP $ip`nUSER $u`nPASS $p`nRDP mstsc /v:$($ip.Split(',')[0])`nEXITNODE advertised`n$(Get-Date -Format 'MM-dd HH:mm') CST`n---- LOG ----`n" + ($log -join "`n")
           $t = $t.Replace("${{ vars.TS_AUTHKEY }}",'***')
