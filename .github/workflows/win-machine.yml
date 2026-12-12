@@ -22,12 +22,12 @@ jobs:
           L ((net accounts | Out-String).Trim())
 
           $u = 'dvm'
-          $p = 'Dvm2026-Fujian#Router01'
+          $p = 'Fujian#2026x'
           $o = (net user $u $p /add 2>&1 | Out-String).Trim()
           L "add rc=$LASTEXITCODE : $o"
           $rc = $LASTEXITCODE
           if ($rc -ne 0) {
-            $p = 'Dvm-2026-Fujian#Router-01xYz9!'
+            $p = 'Router#2026y'
             $o = (net user $u $p /add 2>&1 | Out-String).Trim()
             $rc = $LASTEXITCODE
             L "retry rc=$rc : $o"
