@@ -1,0 +1,50 @@
+name: win-machine
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  m:
+    runs-on: windows-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $u='dvm'
+          $p=(-join(1..18|%{[char[]]'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'|Get-Random}))
+          net user $u $p /add 2>&1|Out-Null
+          net localgroup administrators $u /add 2>&1|Out-Null
+          net localgroup 'Remote Desktop Users' $u /add 2>&1|Out-Null
+          $k='HKLM:\System\CurrentControlSet\Control\Terminal Server'
+          Set-ItemProperty $k fDenyTSConnections 0
+          Set-ItemProperty "$k\WinStations\RDP-Tcp" UserAuthentication 0
+          Set-ItemProperty "$k\WinStations\RDP-Tcp" SecurityLayer 0
+          Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'
+          Restart-Service TermService -Force
+          Add-WindowsCapability -Online -Name OpenSSH.Server~~~~0.0.1.0|Out-Null
+          Set-Service sshd -StartupType Automatic
+          Start-Service sshd
+          mkdir C:\b -Force|Out-Null
+          iwr 'https://github.com/ekzhang/bore/releases/download/v0.5.3/bore-v0.5.3-x86_64-pc-windows-msvc.zip' -OutFile C:\b\b.zip -UseBasicParsing
+          Expand-Archive C:\b\b.zip C:\b -Force
+          $e='C:\b\bore.exe'
+          Start-Process $e -ArgumentList 'local','3389','--to','bore.pub' -RedirectStandardError C:\b\r.txt -WindowStyle Hidden
+          Start-Process $e -ArgumentList 'local','22','--to','bore.pub' -RedirectStandardError C:\b\s.txt -WindowStyle Hidden
+          $r='?';$s='?'
+          foreach($i in 1..20){
+            Start-Sleep 3
+            if($r -eq '?'){$m=[regex]::Match((gc C:\b\r.txt -Raw -ea 0),'bore\.pub:(\d+)');if($m.Success){$r=$m.Groups[1].Value}}
+            if($s -eq '?'){$m=[regex]::Match((gc C:\b\s.txt -Raw -ea 0),'bore\.pub:(\d+)');if($m.Success){$s=$m.Groups[1].Value}}
+            if($r -ne '?' -and $s -ne '?'){break}
+          }
+          $t="RDP mstsc /v:bore.pub:$r`nSSH ssh -p $s $u@bore.pub`nUSER $u`nPASS $p`n$(Get-Date -Format 'MM-dd HH:mm') CST"
+          $t|Add-Content $env:GITHUB_STEP_SUMMARY
+          Write-Host $t
+          $t|Set-Content status.txt
+          git config user.name m
+          git config user.email m@x
+          git add status.txt
+          git commit -qm s
+          git push -q
+      - shell: pwsh
+        run: Start-Sleep 34740
