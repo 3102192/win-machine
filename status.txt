@@ -1,14 +1,26 @@
-TS Running
-IP no current Tailscale IPs; state: NeedsLogin
 USER dvm
-PASS Dvm2026pass
-RDP mstsc /v:no current Tailscale IPs; state: NeedsLogin
-EXITNODE advertised
-12-12 09:33 CST
+PASS Dvm-2026-Fujian#Router-01xYz9!
+12-12 09:50 CST
 ---- LOG ----
-add: The password does not meet the password policy requirements. Check the minimum password length, password complexity and password history requirements.
-
-More help is available by typing NET HELPMSG 2245. rc=2
+Force user logoff how long after time expires?:       Never
+Minimum password age (days):                          0
+Maximum password age (days):                          42
+Minimum password length:                              0
+Length of password history maintained:                None
+Lockout threshold:                                    10
+Lockout duration (minutes):                           10
+Lockout observation window (minutes):                 10
+Computer role:                                        SERVER
+The command completed successfully.
+add rc=-1 : The password entered is longer than 14 characters.  Computers
+with Windows prior to Windows 2000 will not be able to use
+this account. Do you want to continue this operation? (Y/N) [Y]: 
+No valid response was provided.
+retry rc=-1 : The password entered is longer than 14 characters.  Computers
+with Windows prior to Windows 2000 will not be able to use
+this account. Do you want to continue this operation? (Y/N) [Y]: 
+No valid response was provided.
+New-LocalUser FAIL Exception of type 'Microsoft.PowerShell.Commands.InvalidPasswordException' was thrown.
 There is no such global user or group: dvm.
 
 More help is available by typing NET HELPMSG 3783.
@@ -16,7 +28,3 @@ There is no such global user or group: dvm.
 
 More help is available by typing NET HELPMSG 3783.
 
-rdp+ssh ok
-msi dl ok 171614208
-msi exit 0
-up: backend error: invalid key: API key kA9R2oXp7411CNTRL not valid
