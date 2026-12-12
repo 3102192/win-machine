@@ -1,0 +1,5 @@
+RDP mstsc /v:bore.pub:7835
+SSH ssh -p 7835 dvm@bore.pub
+USER dvm
+PASS jbFJruTHT9ftv98MRk
+12-12 08:40 CST
