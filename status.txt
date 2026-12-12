@@ -1,7 +1,13 @@
 TS NotRunning
 IP 
 USER dvm
-PASS iCGhKFmnqVYLzntF7N
+PASS EXaEXkpaEsr8KFhrB2
 RDP mstsc /v:
 EXITNODE advertised
-12-12 09:02 CST
+12-12 09:07 CST
+---- LOG ----
+user+rdp+ssh ok
+msi dl FAIL Response status code does not indicate success: 404 (Not Found).
+msi exit 1619
+exe=False
+exe2=
