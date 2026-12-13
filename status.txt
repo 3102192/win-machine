@@ -1,11 +1,6 @@
-TS Pending
-IP 
 USER dvm
 PASS Fujian#2026x
-RDP mstsc /v:
-LOGINURL https://login.tailscale.com/a/geaac581b3d15bca6
-EXITNODE advertised
-12-12 23:54 CST
+12-13 00:08 CST
 ---- LOG ----
 Force user logoff how long after time expires?:       Never
 Minimum password age (days):                          0
@@ -23,11 +18,3 @@ The command completed successfully.
 Name Enabled
 ---- -------
 dvm     True
-pushed phase1
-rdp ok
-msi dl ok 171614208
-msi exit 0
-up(key): backend error: invalid key: API key kA9R2oXp7411CNTRL not valid
-up(login): To authenticate, visit:
-
-	https://login.tailscale.com/a/geaac581b3d15bca6
