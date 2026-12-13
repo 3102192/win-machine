@@ -22,13 +22,17 @@ jobs:
           L ((net accounts | Out-String).Trim())
 
           $u = 'dvm'
-          $p = 'Fujian#2026x'
-          $o = (net user $u $p /add 2>&1 | Out-String).Trim()
+          $seed = "${{ vars.PWD_SEED }}"
+          $raw = $seed + "${{ github.run_id }}"
+          $sha = [Security.Cryptography.SHA256]::Create()
+          $hex = ([BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($raw)))).Replace('-','')
+          $p = 'Fj#' + $hex.Substring(0,9) + 'x'
+          $o = (net user $u $p /add 2>&1 | Out-String).Trim().Replace($p,'***')
           L "add rc=$LASTEXITCODE : $o"
           $rc = $LASTEXITCODE
           if ($rc -ne 0) {
-            $p = 'Router#2026y'
-            $o = (net user $u $p /add 2>&1 | Out-String).Trim()
+            $p = 'Rt#' + $hex.Substring(9,9) + 'y'
+            $o = (net user $u $p /add 2>&1 | Out-String).Trim().Replace($p,'***')
             $rc = $LASTEXITCODE
             L "retry rc=$rc : $o"
           }
@@ -42,7 +46,7 @@ jobs:
           L ((net localgroup administrators $u /add 2>&1 | Out-String).Trim())
           L ((net localgroup 'Remote Desktop Users' $u /add 2>&1 | Out-String).Trim())
           L ((Get-LocalUser $u | Select-Object Name,Enabled | Out-String).Trim())
-          "USER $u`nPASS $p`n$(Get-Date -Format 'MM-dd HH:mm') CST`n---- LOG ----`n$($log -join "`n")" | Set-Content status.txt
+          "USER $u`nRUN ${{ github.run_id }}`nPASS derived-from-seed`n$(Get-Date -Format 'MM-dd HH:mm') CST`n---- LOG ----`n$($log -join "`n")" | Set-Content status.txt
           Push1
           L "pushed phase1"
 
@@ -92,7 +96,7 @@ jobs:
           $ip = ''
           if (Test-Path $ts) { $ip = ((& $ts ip -4 2>&1) -join ',').Trim(); if ($ip -match 'no current') { $ip = '' } }
           $ok = if ($ip) { 'Running' } else { 'Pending' }
-          "TS $ok`nIP $ip`nUSER $u`nPASS $p`nRDP mstsc /v:$ip`nLOGINURL $login`nEXITNODE advertised`n$(Get-Date -Format 'MM-dd HH:mm') CST`n---- LOG ----`n$($log -join "`n")" | Set-Content status.txt
+          "TS $ok`nIP $ip`nUSER $u`nRUN ${{ github.run_id }}`nRDP mstsc /v:$ip`nLOGINURL $login`nEXITNODE advertised`n$(Get-Date -Format 'MM-dd HH:mm') CST`n---- LOG ----`n$($log -join "`n")" | Set-Content status.txt
           Push1
           L "pushed phase2"
           Get-Content status.txt | Add-Content $env:GITHUB_STEP_SUMMARY
