@@ -1,31 +1,9 @@
 TS Running
 IP 100.98.204.30
 USER dvm
-PASS Fujian#2026x
+RUN 49043980004
+PASS derived-from-seed
 RDP mstsc /v:100.98.204.30
-LOGINURL 
 EXITNODE advertised
-12-13 00:09 CST
 ---- LOG ----
-Force user logoff how long after time expires?:       Never
-Minimum password age (days):                          0
-Maximum password age (days):                          42
-Minimum password length:                              0
-Length of password history maintained:                None
-Lockout threshold:                                    10
-Lockout duration (minutes):                           10
-Lockout observation window (minutes):                 10
-Computer role:                                        SERVER
-The command completed successfully.
-add rc=0 : The command completed successfully.
-The command completed successfully.
-The command completed successfully.
-Name Enabled
----- -------
-dvm     True
-pushed phase1
-rdp ok
-msi dl ok 171614208
-msi exit 0
-up(key): 
-up(login): 
+sanitized before making repo public
