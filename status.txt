@@ -1,6 +1,11 @@
+TS Running
+IP 100.98.204.30
 USER dvm
 PASS Fujian#2026x
-12-13 00:08 CST
+RDP mstsc /v:100.98.204.30
+LOGINURL 
+EXITNODE advertised
+12-13 00:09 CST
 ---- LOG ----
 Force user logoff how long after time expires?:       Never
 Minimum password age (days):                          0
@@ -18,3 +23,9 @@ The command completed successfully.
 Name Enabled
 ---- -------
 dvm     True
+pushed phase1
+rdp ok
+msi dl ok 171614208
+msi exit 0
+up(key): 
+up(login): 
