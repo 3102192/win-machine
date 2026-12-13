@@ -1,7 +1,11 @@
+TS Running
+IP 100.90.222.95
 USER dvm
 RUN 49049342104
-PASS derived-from-seed
-12-13 01:07 CST
+RDP mstsc /v:100.90.222.95
+LOGINURL 
+EXITNODE advertised
+12-13 01:08 CST
 ---- LOG ----
 Force user logoff how long after time expires?:       Never
 Minimum password age (days):                          0
@@ -19,3 +23,9 @@ The command completed successfully.
 Name Enabled
 ---- -------
 dvm     True
+pushed phase1
+rdp ok
+msi dl ok 171614208
+msi exit 0
+up(key): 
+up(login): 
